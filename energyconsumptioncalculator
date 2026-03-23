@@ -1,0 +1,113 @@
+
+from datetime import datetime
+
+class Appliance:   #create class called appliance
+    def __init__(self, name, power_watt, hours_per_day):   #create a constructor to initialise the appliance details
+        self.name = name
+        self.power_watt = power_watt
+        self.hours_per_day = hours_per_day
+
+    def calculate_units(self):   #create a function named calculate units to calculate the units consumed in a month
+        return (self.power_watt * self.hours_per_day * 30) / 1000   #converting into kilowatt
+
+    def calculate_cost(self, rate_per_unit):   #create a function named calculate cost to calculate
+        return self.calculate_units() * rate_per_unit  #calculation part
+
+    def calculate_carbon(self):      #create a function to calculate average carbon emission
+        return self.calculate_units() * 0.82  
+
+
+def get_positive_number(message):     #create a function to get a positive value
+    while True:
+        try:
+            value = float(input(message))
+            if value <= 0:
+                raise ValueError
+            return value
+        except ValueError:
+            print("Please enter a positive numeric value.")
+
+
+# Choice 1: Predefined appliances with fixed power
+appliance_power_1 = {
+    "fan": 60,
+    "light": 10,
+    "tv": 100,
+    "refrigerator": 150,
+    "computer": 200
+}             
+
+# Choice 2: Valid appliance list (user enters power)
+valid_appliances = [
+    "washing machine", "fan","light","tv","refrigerator","computer","microwave", "air conditioner",
+    "water heater", "iron", "heater", "mixer", "oven"
+]
+
+
+# Endless loop
+while True:
+    current_datetime = datetime.now()
+    print("\nCurrent Date and Time:")
+    print(current_datetime.strftime("%d-%m-%Y %H:%M:%S"))  #for print current date-time
+    print("\nEnergy Consumption Calculator")
+    print("1. Predefined appliances")
+    print("2. Other electrical appliances (user enters power)")
+    print("Type 'exit' to quit")
+
+    choice = input("Enter your choice: ").lower()
+
+    if choice == "exit":
+        print("\nProgram exited. Save energy, save the future.")
+        print("\nCreated by Sangita Malakar and Rakhi Ghosh. \nCopyrighted by NSTI(W), Kolkata")
+        break
+
+    try:
+        if choice == "1":
+            print("Available Appliances:", ", ".join(appliance_power_1.keys()))
+            appliance_name = input("Enter appliance name: ").lower()
+
+            if appliance_name not in appliance_power_1:
+                print("Invalid appliance.")
+                continue
+
+            power = appliance_power_1[appliance_name]
+
+        elif choice == "2":
+            print("Available Appliances:", ", ".join(valid_appliances))
+            appliance_name = input("Enter appliance name: ").lower()
+
+            if appliance_name not in valid_appliances:
+                print("Invalid appliance name.")
+                continue
+
+            power = get_positive_number("Enter power rating in Watts: ")
+
+        else:
+            print("Invalid choice.")
+            continue
+
+        hours = get_positive_number("Enter daily usage hours: ")
+        rate = get_positive_number("Enter electricity rate per unit: ")
+
+        appliance = Appliance(appliance_name, power, hours)
+
+        units = appliance.calculate_units()
+        cost = appliance.calculate_cost(rate)
+        carbon = appliance.calculate_carbon()
+
+        print("\n--- Result ---")
+        print(f"Appliance Name: {appliance_name.capitalize()}")
+        print(f"Power Rating: {power} W")
+        print(f"Monthly Energy Consumption: {units:.2f} kWh")
+        print(f"Monthly Electricity Cost: ₹{cost:.2f}")
+        print(f"Monthly Carbon Emission: {carbon:.2f} kg CO₂")
+
+        if units > 100:
+            print("\nHigh Energy Consumption Detected!")
+            print("Don't be a Watt-waster.")
+        else:
+            print("\nThank you for saving energy!")
+            print("Small changes, big impact.")
+
+    except Exception as e:
+        print("An unexpected error occurred:", e)
